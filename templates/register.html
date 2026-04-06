@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register · DisasterAlert Family Safety</title>
+    <meta name="description" content="Create your account to receive real-time disaster alerts and track your family's safety.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container register-section">
+        <div class="register-card">
+            <div class="register-header">
+                <div class="shield-icon"><i class="fas fa-shield-alt"></i></div>
+                <h1>Create Your Account</h1>
+                <p>Register to receive real-time disaster alerts &amp; track your family's safety</p>
+            </div>
+
+            <div class="register-body">
+                <form id="registerForm" onsubmit="handleRegister(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-user" style="margin-right:6px;color:var(--accent)"></i>Full Name *</label>
+                        <input type="text" id="regName" placeholder="Enter your full name" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope" style="margin-right:6px;color:var(--accent)"></i>Email Address *</label>
+                        <input type="email" id="regEmail" placeholder="your.email@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-lock" style="margin-right:6px;color:var(--accent)"></i>Password *</label>
+                        <input type="password" id="regPassword" placeholder="Create a secure password (min. 6 chars)" required minlength="6">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-phone" style="margin-right:6px;color:var(--accent)"></i>Your Phone Number</label>
+                        <input type="tel" id="regPhone" placeholder="e.g. 9876543210 (for SMS alerts)">
+                        <small>Optional — used to receive disaster SMS alerts on your own phone</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt" style="margin-right:6px;color:var(--accent)"></i>Your Location *</label>
+                        <input type="text" id="regLocation" placeholder="City, State, Country" required>
+                        <button type="button" onclick="getCurrentLocation()" class="btn-location">
+                            <i class="fas fa-crosshairs"></i> Use My Current Location
+                        </button>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Latitude *</label>
+                            <input type="number" step="any" id="regLat" placeholder="e.g. 28.6139" required>
+                            <small>Auto-filled via location button</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Longitude *</label>
+                            <input type="number" step="any" id="regLon" placeholder="e.g. 77.2090" required>
+                            <small>Auto-filled via location button</small>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-large" id="regBtn">
+                        <i class="fas fa-user-plus" style="margin-right:8px"></i>Create Account
+                    </button>
+
+                    <p class="login-link">
+                        Already have an account? <a href="/">Sign In Here</a>
+                    </p>
+                </form>
+
+                <div id="registerMessage" class="message"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+    <script src="{{ url_for('static', filename='js/register.js') }}"></script>
+</body>
+</html>

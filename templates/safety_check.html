@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safety Check · DisasterAlert</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --surface: #1a1f2e;
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+            --green: #10b981;
+            --green-glow: rgba(16, 185, 129, 0.4);
+            --red: #ef4444;
+            --red-glow: rgba(239, 68, 68, 0.4);
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+        .container {
+            background-color: var(--surface);
+            border-radius: 20px;
+            padding: 30px 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .icon {
+            font-size: 50px;
+            margin-bottom: 20px;
+            color: #eab308;
+            text-shadow: 0 0 20px rgba(234, 179, 8, 0.4);
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+        p {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            color: white;
+            margin-bottom: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn:active {
+            transform: scale(0.96);
+        }
+        .btn i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+        .btn-safe {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 8px 20px var(--green-glow);
+        }
+        .btn-notsafe {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 8px 20px var(--red-glow);
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        #successMessage {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+        #successMessage i {
+            font-size: 60px;
+            color: var(--green);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="mainContainer">
+        <div class="icon"><i class="fas fa-shield-alt"></i></div>
+        <h1>Safety Check</h1>
+        <p>Hi <strong>{{ member.name }}</strong>,<br>Your family received a disaster alert near your location. Please confirm your status.</p>
+
+        <button class="btn btn-safe" onclick="submitStatus('Safe')" id="btnSafe">
+            <i class="fas fa-check-circle"></i> I AM SAFE
+        </button>
+
+        <button class="btn btn-notsafe" onclick="submitStatus('Not Safe')" id="btnNotSafe">
+            <i class="fas fa-exclamation-triangle"></i> I NEED HELP
+        </button>
+    </div>
+
+    <div class="container" id="successMessage">
+        <i class="fas fa-check-circle"></i>
+        <h1>Status Sent!</h1>
+        <p>Your family has been notified of your status. Stay safe!</p>
+    </div>
+
+    <script>
+        // Parse the Jinja-injected ID securely
+        const memberId = parseInt("{{ member.id }}", 10);
+
+        async function submitStatus(status) {
+            document.getElementById('btnSafe').disabled = true;
+            document.getElementById('btnNotSafe').disabled = true;
+
+            if(status === 'Safe') {
+                document.getElementById('btnSafe').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            } else {
+                document.getElementById('btnNotSafe').innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            }
+
+            try {
+                const response = await fetch(`/api/safety-check/${memberId}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ is_safe: status })
+                });
+
+                if (response.ok) {
+                    document.getElementById('mainContainer').style.display = 'none';
+                    document.getElementById('successMessage').style.display = 'flex';
+                } else {
+                    alert('Error sending status. Please try again or SMS your family directly.');
+                    document.getElementById('btnSafe').disabled = false;
+                    document.getElementById('btnNotSafe').disabled = false;
+                    document.getElementById('btnSafe').innerHTML = '<i class="fas fa-check-circle"></i> I AM SAFE';
+                    document.getElementById('btnNotSafe').innerHTML = '<i class="fas fa-exclamation-triangle"></i> I NEED HELP';
+                }
+            } catch (err) {
+                alert('Network error. Check your connection.');
+                document.getElementById('btnSafe').disabled = false;
+                document.getElementById('btnNotSafe').disabled = false;
+                document.getElementById('btnSafe').innerHTML = '<i class="fas fa-check-circle"></i> I AM SAFE';
+                document.getElementById('btnNotSafe').innerHTML = '<i class="fas fa-exclamation-triangle"></i> I NEED HELP';
+            }
+        }
+    </script>
+</body>
+</html>

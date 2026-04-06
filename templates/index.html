@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DisasterAlert · Family Safety System</title>
+    <meta name="description" content="Real-time disaster alert system — track family safety, receive instant SMS alerts, monitor natural disasters in your area.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div id="app">
+
+    <!-- Login Section (Only shown when logged out) -->
+    <div id="loginSection" class="login-section">
+        <div class="login-card">
+            <div class="login-card-header">
+                <div class="shield-icon" style="background:linear-gradient(135deg, var(--accent), var(--accent-2)); width:60px; height:60px; border-radius:15px; display:flex; align-items:center; justify-content:center; margin: 0 auto 20px; color:white; font-size:28px">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <h2 style="font-size:24px; font-weight:800; margin-bottom:8px">DisasterAlert</h2>
+                <p>Sign in to monitor disaster alerts & family safety</p>
+            </div>
+            <div class="login-card-body">
+                <form id="loginForm" onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-envelope" style="margin-right:6px;color:var(--accent)"></i>Email Address</label>
+                        <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-lock" style="margin-right:6px;color:var(--accent)"></i>Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn-primary" id="loginBtn">
+                        <i class="fas fa-sign-in-alt" style="margin-right:8px"></i>Sign In
+                    </button>
+                    <p class="register-link">
+                        Don't have an account? <a href="/register" style="color:var(--accent); font-weight:600">Register Here</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardSection" class="dashboard-layout" style="display:none;">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+                <div style="font-weight:700;font-size:18px">DisasterAlert</div>
+            </div>
+
+            <nav class="sidebar-nav" id="mainTabs">
+                <div class="nav-item active" id="tab-overview" onclick="showTab('overview', this)">
+                    <i class="fas fa-th-large"></i> Overview
+                </div>
+                <div class="nav-item" id="tab-alerts" onclick="showTab('alerts', this)">
+                    <i class="fas fa-bell"></i> Live Alerts <span class="tab-badge" id="unreadBadge" style="display:none;">0</span>
+                </div>
+                <div class="nav-item" id="tab-sms" onclick="showTab('sms', this)">
+                    <i class="fas fa-comments"></i> SMS Messages
+                </div>
+                <div class="nav-item" id="tab-history" onclick="showTab('history', this)">
+                    <i class="fas fa-history"></i> Alert History
+                </div>
+                <div class="nav-item" id="tab-members" onclick="showTab('members', this)">
+                    <i class="fas fa-user-plus"></i> Manage Family
+                </div>
+                <div class="nav-item" id="tab-profile" onclick="showTab('profile', this)">
+                    <i class="fas fa-user-circle"></i> My Profile
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button onclick="logout()" class="nav-item" style="width:100%;background:none;border:none">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <button class="notif-btn" id="notifBtn" title="Unread alerts" onclick="showTab('alerts', document.getElementById('tab-alerts'))">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge" id="notifCount" style="display:none;">0</span>
+                </button>
+                <div class="user-chip">
+                    <div class="user-avatar" id="userAvatar">?</div>
+                    <span id="userName" style="font-weight:600"></span>
+                </div>
+            </div>
+
+            <div class="tab-content">
+
+                <!-- Overview Tab (Stats) -->
+                <div id="overviewTab" class="tab-panel active">
+                    <div class="panel-header">
+                        <h2><i class="fas fa-th-large"></i> System Overview</h2>
+                        <button onclick="loadDashboardStats()" class="btn-refresh"><i class="fas fa-sync-alt"></i> Update</button>
+                    </div>
+                    
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card">
+                            <div class="stat-icon red"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="stat-info">
+                                <div class="stat-label">Active Disasters</div>
+                                <div class="stat-value" id="statDisasters">—</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon blue"><i class="fas fa-users"></i></div>
+                            <div class="stat-info">
+                                <div class="stat-label">Family Members</div>
+                                <div class="stat-value" id="statFamily">—</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon green"><i class="fas fa-check-circle"></i></div>
+                            <div class="stat-info">
+                                <div class="stat-label">Safe Members</div>
+                                <div class="stat-value" id="statSafe">—</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon purple"><i class="fas fa-sms"></i></div>
+                            <div class="stat-info">
+                                <div class="stat-label">SMS Sent</div>
+                                <div class="stat-value" id="statSms">—</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 32px;">
+                        <div class="panel-header">
+                            <h3><i class="fas fa-bolt"></i> Recent Alerts</h3>
+                            <a href="#" onclick="showTab('alerts', document.getElementById('tab-alerts'))" style="color:var(--accent);font-size:13px;text-decoration:none">View All</a>
+                        </div>
+                        <div id="overviewAlerts"><div class="loading"></div></div>
+                    </div>
+                </div>
+
+            <!-- Live Alerts Tab -->
+            <div id="alertsTab" class="tab-panel active">
+                <div class="panel-header">
+                    <h2><i class="fas fa-satellite-dish"></i> Live Disaster Alerts</h2>
+                    <button onclick="loadAlerts()" class="btn-refresh"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+                <div id="alertsList" class="alerts-container">
+                    <div class="loading"></div>
+                </div>
+            </div>
+
+
+
+            <!-- SMS Messages Tab -->
+            <div id="smsTab" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-comments"></i> SMS Messages</h2>
+                    <button onclick="loadSmsMessages()" class="btn-refresh"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+
+                <!-- SMS Mode Status Bar -->
+                <div class="sms-status-bar" id="smsModeBar">
+                    <span class="sms-status-dot active" id="smsDot"></span>
+                    <span id="smsModeText" style="color:var(--text-secondary);">Loading SMS status...</span>
+                </div>
+
+                <div class="sms-layout" id="smsLayout">
+                    <div class="sms-sidebar">
+                        <div class="sms-sidebar-title">Conversations</div>
+                        <div id="smsContacts"><div class="loading"></div></div>
+                    </div>
+                    <div class="sms-main" id="smsMain">
+                        <div class="empty-state" style="margin-top:60px;">
+                            <i class="fas fa-comments"></i>
+                            Select a family member to view their SMS conversation
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert History Tab -->
+            <div id="historyTab" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-history"></i> Alert History</h2>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" id="filter-all" onclick="filterAlerts('all', this)">All</button>
+                        <button class="filter-btn" id="filter-user" onclick="filterAlerts('user_alert', this)">My Alerts</button>
+                        <button class="filter-btn" id="filter-family" onclick="filterAlerts('family_alert', this)">Family Alerts</button>
+                    </div>
+                </div>
+                <div id="historyList" class="history-container">
+                    <div class="loading"></div>
+                </div>
+            </div>
+
+            <!-- Manage Family Members Tab -->
+            <div id="membersTab" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-user-plus"></i> Manage Family Members</h2>
+                    <button onclick="showAddMemberModal()" class="btn-primary" style="width:auto;padding:9px 18px;">
+                        <i class="fas fa-plus"></i> Add Member
+                    </button>
+                </div>
+                <div id="familyMembersList" class="members-container">
+                    <div class="loading"></div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="tab-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-user-cog"></i> My Profile</h2>
+                </div>
+                <div id="profileContent" class="profile-container">
+                    <div class="loading"></div>
+                </div>
+            </div>
+
+
+
+            </div><!-- .tab-content -->
+        </main><!-- .main-content -->
+    </div><!-- #dashboardSection -->
+
+</div><!-- #app -->
+
+<!-- Add / Edit Family Member Modal -->
+<div id="addMemberModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeAddMemberModal()">&times;</span>
+        <h2 id="modalTitle">Add Family Member</h2>
+        <form id="addMemberForm" onsubmit="handleAddMember(event)">
+            <input type="hidden" id="editMemberId">
+            <div class="form-group">
+                <label>Full Name *</label>
+                <input type="text" id="memberName" placeholder="e.g. Priya Sharma" required>
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="memberEmail" placeholder="priya@example.com" required>
+            </div>
+            <div class="form-group">
+                <label>Phone Number</label>
+                <input type="tel" id="memberPhone" placeholder="e.g. 9876543210">
+                <small>Used to send real SMS alerts (GSM or Twilio)</small>
+            </div>
+            <div class="form-group">
+                <label>Location Name *</label>
+                <input type="text" id="memberLocation" placeholder="City, State" required>
+                <button type="button" onclick="getLocationForMember()" class="btn-location">
+                    <i class="fas fa-map-marker-alt"></i> Use Current Location
+                </button>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Latitude *</label>
+                    <input type="number" step="any" id="memberLat" placeholder="e.g. 19.0760" required>
+                </div>
+                <div class="form-group">
+                    <label>Longitude *</label>
+                    <input type="number" step="any" id="memberLon" placeholder="e.g. 72.8777" required>
+                </div>
+            </div>
+            <button type="submit" class="btn-primary" id="modalSubmitBtn">
+                <i class="fas fa-user-plus"></i> Add Family Member
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

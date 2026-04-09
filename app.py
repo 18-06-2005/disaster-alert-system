@@ -586,9 +586,9 @@ def send_sms_alert(user, family_member, disaster):
     safety_url = f"{base_url}/safety-check/{family_member.id}"
     
     body_to_family = (
-        f"🚨 ALERT: {disaster.title} near {disaster.location_name}. "
-        f"Are you safe? Update here: {safety_url} or reply SAFE."
-    )[:160]  # SMS 160 char limit
+        f"🚨 ALERT: {disaster.title} near {disaster.location_name}\n"
+        f"Are you safe? Update here: {safety_url}"
+    )
     
     channel = 'in-app'
     delivered = False
